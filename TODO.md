@@ -3,7 +3,11 @@
 ## Benchmark des annotations manuelles et automatiques
 
 - [ ] Exporter un `chirp_scores.csv` avec une ligne par chirp manuel validé. Inclure le chemin relatif du WAV, le temps de début manuel, les identifiants manuel et auto, le statut apparié ou manqué, le SNR manuel et la fragmentation. Préserver les harmoniques distinctes lors de l’appariement.
-- [ ] Calculer le [score géométrique de référence](docs/SPEC_Benchmark_Chirps_Geometrie_v0.1.md) sur 100. Appliquer les 20 normales locales et exporter la couverture, la qualité du suivi sur les points couverts et la pénalité de prolongement. Attribuer 0 aux chirps manqués et laisser vides les erreurs qui ne peuvent pas être mesurées.
+- [ ] Exporter trois scores distincts, chacun sur 100. Définir et documenter le barème des deux scores d’extrémité.
+  1. **Suivi** — comparer les trajectoires le long des 20 normales locales de la [spécification géométrique](docs/SPEC_Benchmark_Chirps_Geometrie_v0.1.md). Le score de base 100 × C × Q combine la couverture et la qualité du suivi sur les points couverts. Exporter aussi (C) et (Q).
+  2. **Début** — mesurer la distance entre le premier point manuel et le premier point automatique dans le même repère temps–fréquence normalisé.
+  3. **Fin** — mesurer la distance entre le dernier point manuel et le dernier point automatique dans ce même repère.
+  Pour un chirp manqué, conserver le statut et laisser vides les scores d’extrémité et les erreurs sans mesure. Exporter la pénalité de prolongement comme indicateur distinct.
 - [ ] Exporter la médiane et le P90 des écarts perpendiculaires, le biais perpendiculaire signé, l’erreur fréquentielle absolue à temps égal (kHz), les écarts signés de début et de fin (ms) et la longueur du prolongement non conforme.
 - [ ] Trier les lignes du score le plus faible au plus élevé. Conserver un identifiant manuel stable entre les runs et enregistrer le commit du détecteur, la configuration, le corpus et la version du protocole.
 - [ ] Vérifier l’export sur des cas de calibration représentatifs comprenant un suivi identique, un décalage fréquentiel, une trajectoire tronquée, un prolongement aligné, une dérive en fin de trajectoire et un chirp manqué.
