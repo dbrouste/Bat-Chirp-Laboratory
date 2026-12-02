@@ -7,9 +7,9 @@
   1. **Suivi** — comparer les trajectoires le long des 20 normales locales de la [spécification géométrique](docs/SPEC_Benchmark_Chirps_Geometrie_v0.1.md). Le score de base 100 × C × Q combine la couverture et la qualité du suivi sur les points couverts. Exporter aussi (C) et (Q).
   2. **Début** — mesurer la distance entre le premier point manuel et le premier point automatique dans le même repère temps–fréquence normalisé.
   3. **Fin** — mesurer la distance entre le dernier point manuel et le dernier point automatique dans ce même repère.
-  Pour un chirp manqué, conserver le statut et laisser vides les scores d’extrémité et les erreurs sans mesure. Exporter la pénalité de prolongement comme indicateur distinct.
+  Pour un chirp manqué, indiquer le statut manqué, attribuer 0 au score de suivi et laisser vides les scores d’extrémité et les erreurs sans mesure. Exporter la pénalité de prolongement comme indicateur distinct.
 - [ ] Exporter la médiane et le P90 des écarts perpendiculaires, le biais perpendiculaire signé, l’erreur fréquentielle absolue à temps égal (kHz), les écarts signés de début et de fin (ms) et la longueur du prolongement non conforme.
-- [ ] Trier les lignes du score le plus faible au plus élevé. Conserver un identifiant manuel stable entre les runs et enregistrer le commit du détecteur, la configuration, le corpus et la version du protocole.
+- [ ] Trier par défaut du score de suivi le plus faible au plus élevé. Permettre le tri par score de début ou de fin dans le CSV. Conserver un identifiant manuel stable entre les runs et enregistrer le commit du détecteur, la configuration, le corpus et la version du protocole.
 - [ ] Vérifier l’export sur des cas de calibration représentatifs comprenant un suivi identique, un décalage fréquentiel, une trajectoire tronquée, un prolongement aligné, une dérive en fin de trajectoire et un chirp manqué.
 
 Suivi de l’implémentation dans [l’issue #66](https://github.com/dbrouste/Bat-Chirp-Laboratory/issues/66).
