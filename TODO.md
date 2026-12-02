@@ -9,6 +9,7 @@
   3. **Fin** — mesurer la distance entre le dernier point manuel et le dernier point automatique dans ce même repère.
   Pour un chirp manqué, indiquer le statut manqué, attribuer 0 au score de suivi et laisser vides les scores d’extrémité et les erreurs sans mesure. Exporter la pénalité de prolongement comme indicateur distinct.
 - [ ] Exporter la médiane et le P90 des écarts perpendiculaires, le biais perpendiculaire signé, l’erreur fréquentielle absolue à temps égal (kHz), les écarts signés de début et de fin (ms) et la longueur du prolongement non conforme.
+- [ ] Au maximum d’évidence sur la trajectoire manuelle, exporter le temps du pic (ms), les fréquences manuelle et automatique au même instant (kHz) et leur écart signé auto − manuel (kHz). Pour comparer plusieurs runs sur les mêmes références, fixer la carte d’évidence utilisée pour localiser le pic. Interpoler la trajectoire automatique à cet instant si elle le couvre. Sinon, signaler que le pic est hors couverture et laisser la fréquence automatique et l’écart vides.
 - [ ] Trier par défaut du score de suivi le plus faible au plus élevé. Permettre le tri par score de début ou de fin dans le CSV. Conserver un identifiant manuel stable entre les runs et enregistrer le commit du détecteur, la configuration, le corpus et la version du protocole.
 - [ ] Vérifier l’export sur des cas de calibration représentatifs comprenant un suivi identique, un décalage fréquentiel, une trajectoire tronquée, un prolongement aligné, une dérive en fin de trajectoire et un chirp manqué.
 
