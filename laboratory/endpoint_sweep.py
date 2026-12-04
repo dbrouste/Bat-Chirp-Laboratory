@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -49,15 +50,18 @@ def code_fingerprint(processing_root):
                       *root.joinpath("benchmark").glob("*.py")])
     if not sources:
         raise ValueError("missing processing sources")
-    import scipy
-    import soundfile
+    dependencies = {}
+    for package in ("numpy", "scipy", "soundfile", "librosa", "shapely", "pandas", "numba"):
+        try:
+            dependencies[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            dependencies[package] = None
     return stable_hash(dict(
         sources=[(str(p.relative_to(root)).replace("\\", "/"), sha256_file(p)) for p in sources],
         laboratory=[(p.name, sha256_file(p)) for p in [Path(__file__),
             Path(__file__).with_name("chirp_scores.py"),
             Path(__file__).parents[1] / "chirp_geometry" / "__init__.py"]],
-        python=platform.python_version(), numpy=np.__version__,
-        scipy=scipy.__version__, soundfile=soundfile.__version__, protocol=VERSION))
+        python=platform.python_version(), dependencies=dependencies, protocol=VERSION))
 
 
 def cache_key(wav, references, fingerprint):
@@ -373,6 +377,8 @@ def run(data, wav_root, output, processing_root, *, left=LEFT_GRID, right=RIGHT_
         hit = prepared is not None
         if prepared is None:
             prepared = prepare_wave(root / path, refs)
+            if cache_key(root / path, refs or [negative_paths[path]], fingerprint) != key:
+                raise RuntimeError("input WAV changed during preparation")
             if use_cache:
                 save_cache(output / "cache", key, prepared)
         elif verify_cache:
