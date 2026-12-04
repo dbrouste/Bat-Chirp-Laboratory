@@ -1,0 +1,17 @@
+{
+  "source": {"corpus_version": "synthetic-a02", "evidence_version": "synthetic-fixed-v1", "matching_policy": "synthetic-known-identities"},
+  "configurations": [
+    {"configuration_id": "baseline", "detector_version": "synthetic-v1", "parameters": {}},
+    {"configuration_id": "candidate", "detector_version": "synthetic-v2", "parameters": {}}
+  ],
+  "references": [
+    {"wav_id": "wav-1", "wav_path": "session-1/example.wav", "session_id": "session-1", "partition": "synthetic", "manual_id": "h1", "harmonic_group_id": "g1", "harmonic_order": 1, "harmonic_confidence": 1.0, "manual_snr_db": 22, "manual_points": [[10, 40], [12, 40]], "evidence_samples": [[10, 1], [11.5, 7], [10.5, 7], [12, 2]]},
+    {"wav_id": "wav-1", "wav_path": "session-1/example.wav", "session_id": "session-1", "partition": "synthetic", "manual_id": "h2", "harmonic_group_id": "g1", "harmonic_order": 2, "harmonic_confidence": 1.0, "manual_points": [[10, 80], [12, 80]]}
+  ],
+  "associations": [
+    {"wav_id": "wav-1", "manual_id": "h1", "configuration_id": "baseline", "match_status": "matched", "auto_id": "auto-1", "auto_harmonic_order": 1, "auto_points": [[10, 40], [12, 40]], "fragment_count": 0},
+    {"wav_id": "wav-1", "manual_id": "h1", "configuration_id": "candidate", "match_status": "matched", "auto_id": "auto-1", "auto_harmonic_order": 1, "auto_points": [[11, 40], [12, 40], [13, 48]]},
+    {"wav_id": "wav-1", "manual_id": "h2", "configuration_id": "baseline", "match_status": "matched", "auto_id": "auto-2", "auto_harmonic_order": 2, "auto_points": [[10, 81], [12, 81]]},
+    {"wav_id": "wav-1", "manual_id": "h2", "configuration_id": "candidate", "match_status": "unmatched", "match_reason": "no_candidate"}
+  ]
+}
