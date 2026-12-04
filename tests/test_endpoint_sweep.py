@@ -123,7 +123,8 @@ def test_capture_and_cached_replay_match_direct_dsp_on_synthetic_audio(tmp_path)
     y=np.random.default_rng(42).normal(0,1e-5,len(t))
     active=(t>=.005)&(t<=.013);u=t[active]-.005
     y[active]+=.6*np.sin(2*np.pi*(95000*u-.5*(35000/.008)*u*u))*np.sin(np.pi*u/.008)**2
-    wav=tmp_path/'a.wav';sf.write(wav,y,rate,subtype='FLOAT')
+    inputs=tmp_path/'inputs';inputs.mkdir()
+    wav=inputs/'a.wav';sf.write(wav,y,rate,subtype='FLOAT')
     ref=dict(wav_id='w',wav_path='a.wav',manual_id='m',session_id='s',partition='development',
              manual_points=[[5.5,92.8],[9,77.5],[12.5,62.2]])
     original=evaluator.track_reassigned_candidate
@@ -155,3 +156,9 @@ def test_capture_and_cached_replay_match_direct_dsp_on_synthetic_audio(tmp_path)
     assert len(negative['slots'])==negative['candidates']
     counts=sweep.negative_counts(negative,configs)
     assert counts['baseline']['false_tracks']>=1
+    summary=sweep.run(dict(source={'dataset':'synthetic'},references=[ref]),inputs,
+        tmp_path/'export',Path(evaluator.__file__).resolve().parents[1])
+    assert summary['configuration_count']==290
+    assert summary['reference_count']==1
+    metadata=json.loads((tmp_path/'export'/'chirp_trajectories.json').read_text())
+    assert len(metadata['trajectories'])==290
