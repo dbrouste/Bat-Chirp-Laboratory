@@ -60,6 +60,7 @@ def code_fingerprint(processing_root):
         sources=[(str(p.relative_to(root)).replace("\\", "/"), sha256_file(p)) for p in sources],
         laboratory=[(p.name, sha256_file(p)) for p in [Path(__file__),
             Path(__file__).with_name("chirp_scores.py"),
+            Path(__file__).with_name("dataset.py"),
             Path(__file__).parents[1] / "chirp_geometry" / "__init__.py"]],
         python=platform.python_version(), dependencies=dependencies, protocol=VERSION))
 
