@@ -364,3 +364,11 @@ nécessitent encore un calcul par configuration.
 
 Documentation : [laboratoire local](docs/LABORATOIRE_LOCAL.md).
 Aucune IA ni connexion cloud n'est nécessaire à la V1.
+
+## Import incrémental D03
+
+Pour inventorier de nouvelles annotations sans changer le corpus figé,
+utiliser `tools/import_references.py` avec une sélection explicite de JSON.
+L'outil distingue références partielles, exhaustives et négatifs humains,
+conserve les corrections et signale les doublons. Voir
+[la procédure D03.1a](docs/D03_INCREMENTAL_IMPORT.md).
