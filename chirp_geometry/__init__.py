@@ -6,6 +6,7 @@ The manual annotation alone determines the time scale; predictions never do.
 from __future__ import annotations
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 PROTOCOL = "square_normals_v1"
 TIME_SCALE_POLICY = "cubic_near_horizontal_transition_v2"
@@ -58,12 +59,11 @@ def reference_normals(annotation_t_ms, annotation_f_khz, sample_t_ms):
     x = np.asarray(sample_t_ms, dtype=float)
     if x.ndim != 1 or not np.all(np.isfinite(x)) or np.any(x < t[0]) or np.any(x > t[-1]):
         raise ValueError("reference samples outside manual annotation")
-    slopes = np.diff(f) / np.diff(t)
-    segments = np.clip(np.searchsorted(t[1:], x, side="right"), 0, len(slopes)-1)
-    local_slope = slopes[segments]
+    curve = PchipInterpolator(t, f, extrapolate=False)
+    local_slope = curve(x, nu=1)
     norm = np.hypot(scale, local_slope)
     return {
-        "reference_freqs_khz": np.interp(x, t, f),
+        "reference_freqs_khz": curve(x),
         "normal_u": -local_slope / norm,
         "normal_f": scale / norm,
         "time_scale_khz_per_ms": scale,

@@ -7,6 +7,7 @@ import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import numpy as np
+from scipy.interpolate import PchipInterpolator
 
 from chirp_geometry import PROTOCOL, compare_normal_curves, square_time_scale
 from laboratory.dataset import sha256_file, stable_hash
@@ -52,7 +53,7 @@ def _evidence_peak(samples, manual_t, manual_f):
         return {}
     peak = float(np.min(times[values == np.max(values[valid])]))
     return {"evidence_peak_ms": peak,
-            "evidence_peak_manual_khz": float(np.interp(peak, manual_t, manual_f))}
+            "evidence_peak_manual_khz": float(PchipInterpolator(manual_t, manual_f)(peak))}
 
 
 def _late_extension(mt, mf, at, af, scale, tolerance):
@@ -64,11 +65,15 @@ def _late_extension(mt, mf, at, af, scale, tolerance):
     start = max(end, at[0])
     x = (np.r_[start, at[at > start]] - end) * scale
     y = np.r_[np.interp(start, at, af), af[at > start]] - mf[-1]
+    # Sample the spline for arc length, retaining every knot.
+    curve = PchipInterpolator(mt, mf)
+    mt = np.unique(np.r_[mt, np.linspace(mt[0], end, 501)])
+    mf = curve(mt)
     reference_lengths = np.hypot(np.diff(mt) * scale, np.diff(mf))
     length = float(reference_lengths.sum())
     distance_from_end = np.r_[0, np.cumsum(reference_lengths[::-1])]
     anchor_t = np.interp(0.15 * length, distance_from_end, mt[::-1])
-    anchor_f = np.interp(0.15 * length, distance_from_end, mf[::-1])
+    anchor_f = float(curve(anchor_t))
     u, v = (end - anchor_t) * scale, mf[-1] - anchor_f
     u, v = np.asarray([u, v]) / np.hypot(u, v)
     progress = x * u + y * v
@@ -112,7 +117,7 @@ def score_pair(manual_points, auto_points, *, peak=None, tolerance_khz_eq=3.0):
     left, right = max(mt[0], at[0]), min(mt[-1], at[-1])
     if left <= right:
         equal_times = np.linspace(left, right, NORMAL_COUNT)
-        errors = np.interp(equal_times, at, af) - np.interp(equal_times, mt, mf)
+        errors = np.interp(equal_times, at, af) - PchipInterpolator(mt, mf)(equal_times)
         result["same_time_mae_khz"] = float(np.mean(np.abs(errors)))
     for endpoint, index in (("start", 0), ("end", -1)):
         dt, df = float(at[index] - mt[index]), float(af[index] - mf[index])
@@ -236,7 +241,7 @@ def build_exchange(data):
                                match_rate=matched / total if total and not failed else None,
                                detector_match_rate=seeded / total if total and not failed else None)
     metadata = dict(schema_version=VERSION, point_units=["ms", "kHz"],
-                    normal_count=NORMAL_COUNT, normal_protocol=PROTOCOL,
+                    normal_count=NORMAL_COUNT, normal_protocol=PROTOCOL, manual_interpolation='pchip',
                     endpoint_time_scale_khz_per_ms=TIME_SCALE, tolerance_khz_eq=tolerance,
                     source=data["source"], source_fingerprint=stable_hash(data["source"]),
                     configurations=[configurations[key] for key in sorted(configurations)],

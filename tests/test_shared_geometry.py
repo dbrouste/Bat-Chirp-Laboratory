@@ -43,7 +43,13 @@ def test_knee_and_reference_from_manual_only():
     t = [20, 21, 22, 24]
     f = [100, 70, 75, 80]
     assert square_time_scale(t, f) == (7.5, "square")
-    q = compare_normal_curves(t, f, t, f, np.linspace(20, 24, 41))
+    from scipy.interpolate import PchipInterpolator
+    samples = np.linspace(20, 24, 41)
+    curve = PchipInterpolator(t, f)
+    ref = reference_normals(t, f, samples)
+    np.testing.assert_allclose(ref['reference_freqs_khz'], curve(samples))
+    np.testing.assert_allclose(-7.5 * ref['normal_u']/ref['normal_f'], curve(samples, 1))
+    q = compare_normal_curves(t, f, samples, curve(samples), samples)
     assert q["coverage_fraction"] == 1
     assert np.max(np.abs(q["signed_normal_khz_eq"])) < 1e-8
 
